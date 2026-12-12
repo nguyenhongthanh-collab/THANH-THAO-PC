@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THANH THẢO PC - Kho Tài Nguyên Giáo Dục Số</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#0284c7',
+                            navy: '#1e3a8a',
+                            light: '#f0f9ff',
+                            gold: '#f59e0b',
+                            goldhover: '#d97706'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Lexend', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-banner {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 60%, #0369a1 100%);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px -10px rgba(2, 132, 199, 0.3);
+        }
+        #toast {
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 text-sm font-semibold">
+        <i class="fa-solid fa-circle-check text-xl"></i>
+        <span id="toastMsg">Thao tác thành công!</span>
+    </div>
+
+    <!-- NAVIGATION HEADER -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('trang-chu')">
+                    <div class="w-12 h-12 rounded-xl bg-brand-navy flex items-center justify-center text-brand-gold text-2xl font-bold shadow-md">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight text-brand-navy">THANH THẢO PC</h1>
+                        <p class="text-xs text-brand-blue font-medium">KHO TÀI NGUYÊN GIÁO DỤC SỐ</p>
+                    </div>
+                </div>
+
+                <!-- Global Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input type="text" id="globalSearchInput" onkeyup="handleSearch()" placeholder="Tìm kiếm giáo án, đề thi, prompt AI, công cụ..." 
+                               class="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue text-sm transition-all">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+                    </div>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="flex items-center space-x-3">
+                    <button type="button" onclick="openAddModal()" class="inline-flex items-center px-4 py-2.5 bg-brand-navy hover:bg-blue-900 text-white rounded-lg text-sm font-semibold shadow-md transition-all active:scale-95">
+                        <i class="fa-solid fa-circle-plus mr-2 text-brand-gold text-base"></i> Thêm tài nguyên
+                    </button>
+                    <button type="button" onclick="exportHTML()" class="inline-flex items-center px-4 py-2.5 bg-brand-gold hover:bg-brand-goldhover text-slate-900 rounded-lg text-sm font-bold shadow-md transition-all active:scale-95">
+                        <i class="fa-solid fa-file-export mr-2"></i> Xuất HTML
+                    </button>
+                </div>
+            </div>
+
+            <!-- CATEGORY NAV TABS -->
+            <nav class="flex space-x-1 overflow-x-auto py-2.5 scrollbar-none border-t border-slate-100 text-sm font-medium text-slate-600">
+                <button type="button" onclick="filterCategory('all', this)" class="nav-btn px-4 py-1.5 rounded-full bg-brand-navy text-white whitespace-nowrap">Tất cả</button>
+                <button type="button" onclick="filterCategory('giáo án – bài giảng', this)" class="nav-btn px-4 py-1.5 rounded-full hover:bg-slate-100 whitespace-nowrap">Giáo án – Bài giảng</button>
+                <button type="button" onclick="filterCategory('đề kiểm tra', this)" class="nav-btn px-4 py-1.5 rounded-full hover:bg-slate-100 whitespace-nowrap">Đề kiểm tra</button>
+                <button type="button" onclick="filterCategory('tài nguyên ai', this)" class="nav-btn px-4 py-1.5 rounded-full hover:bg-slate-100 whitespace-nowrap">Tài nguyên AI</button>
+                <button type="button" onclick="filterCategory('tin học', this)" class="nav-btn px-4 py-1.5 rounded-full hover:bg-slate-100 whitespace-nowrap">Tin học</button>
+                <button type="button" onclick="filterCategory('công cụ giáo dục', this)" class="nav-btn px-4 py-1.5 rounded-full hover:bg-slate-100 whitespace-nowrap">Công cụ giáo dục</button>
+                <button type="button" onclick="filterCategory('hoạt động đội', this)" class="nav-btn px-4 py-1.5 rounded-full hover:bg-slate-100 whitespace-nowrap">Hoạt động Đội</button>
+                <button type="button" onclick="filterCategory('thư viện tài nguyên', this)" class="nav-btn px-4 py-1.5 rounded-full hover:bg-slate-100 whitespace-nowrap">Thư viện tài nguyên</button>
+                <button type="button" onclick="switchTab('lien-he')" class="nav-btn px-4 py-1.5 rounded-full hover:bg-slate-100 whitespace-nowrap text-brand-blue font-semibold">Liên hệ</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- HERO BANNER (TRANG CHỦ) -->
+        <section id="heroSection" class="gradient-banner rounded-3xl p-8 md:p-12 text-white shadow-xl mb-12 relative overflow-hidden">
+            <div class="absolute right-0 top-0 bottom-0 opacity-10 pointer-events-none flex items-center pr-12 text-9xl">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="max-w-2xl relative z-10">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-gold text-slate-900 mb-4 shadow">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Chuyển đổi số giáo dục
+                </span>
+                <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-4 leading-tight">THANH THẢO PC</h2>
+                <p class="text-xl font-light text-amber-300 italic mb-6">"Chia sẻ tri thức – Kết nối công nghệ – Lan tỏa sáng tạo"</p>
+                <p class="text-slate-100 text-base leading-relaxed mb-8">
+                    Không gian tổng hợp và chia sẻ học liệu số, giáo án điện tử GDPT 2018, bộ prompt AI ứng dụng trong giảng dạy, phần mềm Tin học và các công cụ học tập tương tác sáng tạo cho giáo viên và học sinh.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button type="button" onclick="document.getElementById('resourceGrid').scrollIntoView({behavior: 'smooth'})" class="px-6 py-3 bg-brand-gold hover:bg-brand-goldhover text-slate-900 font-bold rounded-xl shadow-lg transition-all">
+                        Khám phá tài nguyên <i class="fa-solid fa-arrow-down ml-2"></i>
+                    </button>
+                    <button type="button" onclick="openAddModal()" class="px-6 py-3 bg-white/20 hover:bg-white/30 text-white font-bold rounded-xl border border-white/30 backdrop-blur transition-all">
+                        <i class="fa-solid fa-plus-circle mr-2 text-brand-gold"></i> Thêm tài liệu của bạn
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATS & AUTHOR INTRO -->
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-100 text-brand-blue flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-book-open"></i></div>
+                <div><div class="text-2xl font-bold text-slate-900" id="statCount">6</div><div class="text-xs text-slate-500">Tài nguyên hiện có</div></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-robot"></i></div>
+                <div><div class="text-2xl font-bold text-slate-900">80+</div><div class="text-xs text-slate-500">Prompt AI Giáo Dục</div></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-file-pen"></i></div>
+                <div><div class="text-2xl font-bold text-slate-900">50+</div><div class="text-xs text-slate-500">Đề thi & Ma trận</div></div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-users"></i></div>
+                <div><div class="text-2xl font-bold text-slate-900">10k+</div><div class="text-xs text-slate-500">Lượt tải & Chia sẻ</div></div>
+            </div>
+        </section>
+
+        <!-- SECTION TABS -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h3 class="text-2xl font-bold text-slate-900" id="currentSectionTitle">Danh mục tài nguyên</h3>
+                <p class="text-sm text-slate-500">Tài liệu được chọn lọc và cập nhật chuẩn GDPT 2018</p>
+            </div>
+            <div class="flex items-center space-x-2 bg-slate-200 p-1 rounded-xl text-xs font-semibold">
+                <button type="button" onclick="sortResources('newest')" id="sortNewBtn" class="px-3 py-1.5 rounded-lg bg-white shadow text-slate-900">Mới nhất</button>
+                <button type="button" onclick="sortResources('popular')" id="sortPopBtn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Nổi bật</button>
+            </div>
+        </div>
+
+        <!-- RESOURCE GRID CONTAINER -->
+        <div id="resourceGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+
+        <!-- INTERACTIVE MINI-TOOL SECTION -->
+        <section id="miniToolSection" class="hidden my-12 bg-white rounded-3xl p-8 border border-slate-200 shadow-lg">
+            <div class="text-center max-w-xl mx-auto mb-8">
+                <span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">Ứng dụng HTML5</span>
+                <h3 class="text-2xl font-bold text-slate-900 mt-2">Vòng Quay Tên Học Sinh Ngẫu Nhiên</h3>
+                <p class="text-slate-500 text-sm mt-1">Công cụ tương tác gọi học sinh trả lời bài hoặc chia nhóm trò chơi trên lớp.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center max-w-4xl mx-auto">
+                <div class="flex flex-col items-center">
+                    <div class="relative w-64 h-64 border-8 border-brand-navy rounded-full flex items-center justify-center bg-gradient-to-br from-amber-300 via-blue-400 to-emerald-400 text-white font-bold text-xl shadow-inner transition-transform duration-1000" id="wheelCircle">
+                        <span id="selectedStudent" class="bg-slate-900/80 px-4 py-2 rounded-xl text-white text-center shadow">Sẵn sàng quay!</span>
+                    </div>
+                    <button type="button" onclick="spinWheel()" class="mt-6 px-8 py-3 bg-brand-gold hover:bg-brand-goldhover text-slate-900 font-bold rounded-xl shadow-md text-lg">
+                        <i class="fa-solid fa-rotate mr-2"></i> QUAY NGAY
+                    </button>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Danh sách học sinh (Mỗi tên 1 dòng):</label>
+                    <textarea id="studentList" rows="8" class="w-full p-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+1. Nguyễn Văn An
+2. Trần Thị Bình
+3. Lê Hoàng Cường
+4. Phạm Dung
+5. Hoàng Anh Tuấn
+6. Đỗ Kim Ngân
+7. Vũ Quốc Bảo
+8. Ngô Thị Mai</textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contactSection" class="hidden my-12 bg-white rounded-3xl p-8 border border-slate-200 shadow-lg">
+            <div class="max-w-3xl mx-auto">
+                <h3 class="text-2xl font-bold text-brand-navy mb-2 text-center">Liên hệ & Góp ý Tài nguyên</h3>
+                <p class="text-center text-slate-500 text-sm mb-8">Kết nối với tác giả Thanh Thảo PC hoặc chia sẻ học liệu của bạn cho cộng đồng.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl">
+                            <i class="fa-solid fa-envelope text-brand-blue text-xl"></i>
+                            <div><div class="text-xs text-slate-400">Email</div><div class="font-semibold text-sm">thanhthaopc.edu@gmail.com</div></div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl">
+                            <i class="fa-solid fa-phone text-emerald-600 text-xl"></i>
+                            <div><div class="text-xs text-slate-400">Điện thoại / Zalo</div><div class="font-semibold text-sm">098x.xxx.xxx</div></div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl">
+                            <i class="fa-solid fa-location-dot text-amber-500 text-xl"></i>
+                            <div><div class="text-xs text-slate-400">Đơn vị</div><div class="font-semibold text-sm">Giáo viên Tin học & Chuyển đổi số</div></div>
+                        </div>
+                    </div>
+                    <form onsubmit="alert('Cảm ơn bạn đã gửi liên hệ!'); return false;" class="space-y-4">
+                        <input type="text" placeholder="Họ và tên thầy/cô" required class="w-full p-3 border border-slate-300 rounded-xl text-sm">
+                        <input type="email" placeholder="Email liên hệ" required class="w-full p-3 border border-slate-300 rounded-xl text-sm">
+                        <textarea placeholder="Nội dung đóng góp hoặc link tài nguyên chia sẻ..." rows="3" required class="w-full p-3 border border-slate-300 rounded-xl text-sm"></textarea>
+                        <button type="submit" class="w-full py-3 bg-brand-navy text-white rounded-xl font-semibold shadow">Gửi thông tin</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-navy text-white mt-auto border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-brand-gold text-slate-900 flex items-center justify-center font-bold text-xl"><i class="fa-solid fa-laptop-code"></i></div>
+                        <span class="font-bold text-lg">THANH THẢO PC</span>
+                    </div>
+                    <p class="text-slate-300 text-sm leading-relaxed">Kho tài nguyên giáo dục số phục vụ công tác giảng dạy, đổi mới phương pháp và ứng dụng CNTT trong nhà trường.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-brand-gold mb-4">Chuyên mục nổi bật</h4>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li><a href="#" onclick="filterCategory('giáo án – bài giảng'); return false;" class="hover:text-white">Giáo án GDPT 2018</a></li>
+                        <li><a href="#" onclick="filterCategory('tài nguyên ai'); return false;" class="hover:text-white">Bộ Prompt AI Giáo Viên</a></li>
+                        <li><a href="#" onclick="filterCategory('tin học'); return false;" class="hover:text-white">Thủ thuật & Bài giảng Tin học</a></li>
+                        <li><a href="#" onclick="filterCategory('công cụ giáo dục'); return false;" class="hover:text-white">Ứng dụng Tương tác HTML</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-brand-gold mb-4">Thông điệp</h4>
+                    <p class="text-sm text-slate-300 italic">"Chia sẻ tri thức – Kết nối công nghệ – Lan tỏa sáng tạo"</p>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-800 text-center text-xs text-slate-400">
+                © 2026 THANH THẢO PC. Bản quyền thuộc về Kho Tài Nguyên Giáo Dục Số.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL PREVIEW DETAIL -->
+    <div id="previewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
+            <button type="button" onclick="closePreviewModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- MODAL ADD / EDIT RESOURCE -->
+    <div id="addModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 relative shadow-2xl">
+            <button type="button" onclick="closeAddModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-xl font-bold text-slate-900 mb-1" id="formModalTitle">Thêm tài nguyên mới</h3>
+            <p class="text-xs text-slate-500 mb-4">Điền đầy đủ thông tin bên dưới để đưa bài giảng/tài liệu lên trang web.</p>
+            
+            <form id="resourceForm" onsubmit="saveResource(event)" class="space-y-4">
+                <input type="hidden" id="resId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tên tài nguyên / Tên bài giảng *</label>
+                    <input type="text" id="resTitle" required placeholder="Ví dụ: Giáo án STEM Tin học 8 GDPT 2018" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Chuyên mục *</label>
+                        <select id="resCategory" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            <option value="giáo án – bài giảng">Giáo án – Bài giảng</option>
+                            <option value="đề kiểm tra">Đề kiểm tra</option>
+                            <option value="tài nguyên ai">Tài nguyên AI</option>
+                            <option value="tin học">Tin học</option>
+                            <option value="công cụ giáo dục">Công cụ giáo dục</option>
+                            <option value="hoạt động đội">Hoạt động Đội</option>
+                            <option value="thư viện tài nguyên">Thư viện tài nguyên</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Định dạng file</label>
+                        <select id="resFormat" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                            <option value="PPTX">PowerPoint (.PPTX)</option>
+                            <option value="DOCX">Word (.DOCX)</option>
+                            <option value="PDF">PDF Document</option>
+                            <option value="PROMPT">AI Prompt</option>
+                            <option value="HTML">HTML5 Interactive</option>
+                            <option value="ZIP">ZIP / Khác</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mô tả ngắn *</label>
+                    <textarea id="resDesc" rows="3" required placeholder="Tóm tắt nội dung chính của tài liệu..." class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Đường dẫn Tải về / Link Google Drive *</label>
+                    <input type="text" id="resUrl" required placeholder="https://drive.google.com/..." class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue focus:outline-none">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-50">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-brand-navy hover:bg-blue-900 text-white rounded-lg text-sm font-semibold shadow">Lưu tài nguyên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC & LOCALSTORAGE SAFEGUARD -->
+    <script>
+        const defaultResources = [
+            {
+                id: '1',
+                title: 'Giáo án STEM: Thiết kế hệ thống tưới cây tự động (GDPT 2018)',
+                category: 'giáo án – bài giảng',
+                format: 'PPTX',
+                desc: 'Giáo án STEM liên môn Tin học - Sinh học - Công nghệ lớp 8 gồm 6 bước, ma trận đánh giá năng lực và slide thuyết trình.',
+                downloads: 420,
+                rating: 5,
+                url: 'https://drive.google.com'
+            },
+            {
+                id: '2',
+                title: 'Bộ 50+ Prompt AI Soạn Bài & Tạo Đề Thi Ma Trận 4 Cấp Độ',
+                category: 'tài nguyên ai',
+                format: 'PROMPT',
+                desc: 'Tập hợp các câu lệnh chuẩn tối ưu cho ChatGPT / Gemini giúp tạo ma trận đề, câu hỏi trắc nghiệm phân hóa và nhận xét học sinh.',
+                downloads: 980,
+                rating: 5,
+                url: 'https://chatgpt.com'
+            },
+            {
+                id: '3',
+                title: 'Đề kiểm tra Giữa kỳ 1 Tin học 10 - Đáp án & Hướng dẫn chấm',
+                category: 'đề kiểm tra',
+                format: 'DOCX',
+                desc: 'Đề kiểm tra trắc nghiệm kết hợp tự luận bám sát Chương trình Tin học 10 GDPT 2018 kèm bảng đặc tả ma trận.',
+                downloads: 310,
+                rating: 4.8,
+                url: 'https://drive.google.com'
+            },
+            {
+                id: '4',
+                title: 'Ứng dụng HTML5: Vòng quay may mắn gọi học sinh phát biểu',
+                category: 'công cụ giáo dục',
+                format: 'HTML',
+                desc: 'Công cụ web tương tác chạy trực tiếp trên trình duyệt, tùy chỉnh danh sách lớp và hiệu ứng âm thanh sống động.',
+                downloads: 650,
+                rating: 4.9,
+                url: '#miniToolSection'
+            },
+            {
+                id: '5',
+                title: 'Kế hoạch & Kịch bản Sinh hoạt Đội: Ngày hội Chuyển đổi số',
+                category: 'hoạt động đội',
+                format: 'PDF',
+                desc: 'Bộ kịch bản chương trình trải nghiệm sáng tạo, các trò chơi sinh hoạt tập thể chủ đề công nghệ dành cho học sinh.',
+                downloads: 240,
+                rating: 4.7,
+                url: 'https://drive.google.com'
+            },
+            {
+                id: '6',
+                title: 'Bộ Icon & Background Thiết kế Slide Bài Giảng Chuyên Nghiệp',
+                category: 'thư viện tài nguyên',
+                format: 'ZIP',
+                desc: 'Tổng hợp hơn 300 biểu tượng giáo dục vector PNG trong suốt và hình nền Slide chất lượng cao.',
+                downloads: 890,
+                rating: 5,
+                url: 'https://drive.google.com'
+            }
+        ];
+
+        let resources = [];
+        let currentFilter = 'all';
+
+        function loadResources() {
+            try {
+                const stored = localStorage.getItem('thanhthao_resources');
+                if (stored) {
+                    resources = JSON.parse(stored);
+                } else {
+                    resources = [...defaultResources];
+                }
+            } catch (e) {
+                console.warn('LocalStorage fallbacked to memory array:', e);
+                resources = [...defaultResources];
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem('thanhthao_resources', JSON.stringify(resources));
+            } catch (e) {
+                console.warn('Could not save to LocalStorage:', e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('transform', 'translate-y-20', 'opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('transform', 'translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function renderResources(items) {
+            const container = document.getElementById('resourceGrid');
+            const statCount = document.getElementById('statCount');
+            if (statCount) statCount.innerText = resources.length;
+
+            if (!items || items.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">
+                        <i class="fa-solid fa-folder-open text-5xl mb-3 text-slate-300"></i>
+                        <p class="font-medium text-slate-600">Không tìm thấy tài nguyên nào phù hợp.</p>
+                        <button onclick="openAddModal()" class="mt-4 px-4 py-2 bg-brand-navy text-white text-xs font-semibold rounded-lg">Thêm tài nguyên ngay</button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(res => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 card-hover flex flex-col justify-between relative shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 bg-slate-100 text-brand-blue font-bold text-xs rounded-lg uppercase tracking-wider">${res.format}</span>
+                            <span class="text-xs text-slate-400"><i class="fa-solid fa-download mr-1"></i> ${res.downloads} lượt tải</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-lg mb-2 line-clamp-2 hover:text-brand-blue cursor-pointer" onclick="openPreview('${res.id}')">${res.title}</h4>
+                        <p class="text-slate-500 text-sm line-clamp-3 mb-4 leading-relaxed">${res.desc}</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                            <button type="button" onclick="openPreview('${res.id}')" class="text-sm font-semibold text-brand-navy hover:text-brand-blue">
+                                Xem chi tiết <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                            <div class="flex items-center space-x-1">
+                                <button type="button" onclick="editResource('${res.id}')" title="Sửa" class="p-2 text-slate-400 hover:text-brand-blue text-sm rounded-lg hover:bg-slate-50"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button type="button" onclick="deleteResource('${res.id}')" title="Xóa" class="p-2 text-slate-400 hover:text-rose-600 text-sm rounded-lg hover:bg-slate-50"><i class="fa-solid fa-trash-can"></i></button>
+                                <a href="${res.url}" target="_blank" onclick="incrementDownload('${res.id}')" class="ml-1 px-3 py-1.5 bg-brand-navy hover:bg-blue-900 text-white rounded-lg text-xs font-semibold flex items-center shadow-sm">
+                                    <i class="fa-solid fa-download mr-1"></i> Tải về
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(cat, btn) {
+            currentFilter = cat;
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('bg-brand-navy', 'text-white');
+                b.classList.add('hover:bg-slate-100', 'text-slate-600');
+            });
+            if(btn) {
+                btn.classList.add('bg-brand-navy', 'text-white');
+                btn.classList.remove('hover:bg-slate-100', 'text-slate-600');
+            }
+
+            document.getElementById('miniToolSection').classList.add('hidden');
+            document.getElementById('contactSection').classList.add('hidden');
+            document.getElementById('heroSection').classList.remove('hidden');
+
+            if (cat === 'công cụ giáo dục') {
+                document.getElementById('miniToolSection').classList.remove('hidden');
+            }
+
+            const filtered = cat === 'all' ? resources : resources.filter(r => r.category.toLowerCase() === cat.toLowerCase());
+            renderResources(filtered);
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('globalSearchInput').value.toLowerCase();
+            const filtered = resources.filter(r => 
+                r.title.toLowerCase().includes(query) || 
+                r.desc.toLowerCase().includes(query) ||
+                r.category.toLowerCase().includes(query)
+            );
+            renderResources(filtered);
+        }
+
+        function switchTab(tab) {
+            document.getElementById('heroSection').classList.add('hidden');
+            document.getElementById('miniToolSection').classList.add('hidden');
+            document.getElementById('contactSection').classList.add('hidden');
+
+            if (tab === 'trang-chu') {
+                document.getElementById('heroSection').classList.remove('hidden');
+                renderResources(resources);
+            } else if (tab === 'mini-tool') {
+                document.getElementById('miniToolSection').classList.remove('hidden');
+            } else if (tab === 'lien-he') {
+                document.getElementById('contactSection').classList.remove('hidden');
+            }
+        }
+
+        function openAddModal() { 
+            document.getElementById('resourceForm').reset();
+            document.getElementById('resId').value = '';
+            document.getElementById('formModalTitle').innerText = 'Thêm tài nguyên mới';
+            document.getElementById('addModal').classList.remove('hidden');
+        }
+
+        function closeAddModal() { 
+            document.getElementById('addModal').classList.add('hidden'); 
+        }
+
+        function saveResource(e) {
+            e.preventDefault();
+            const id = document.getElementById('resId').value || Date.now().toString();
+            const title = document.getElementById('resTitle').value;
+            const category = document.getElementById('resCategory').value;
+            const format = document.getElementById('resFormat').value;
+            const desc = document.getElementById('resDesc').value;
+            const url = document.getElementById('resUrl').value;
+
+            const existingIndex = resources.findIndex(r => r.id === id);
+            if(existingIndex >= 0) {
+                resources[existingIndex] = { ...resources[existingIndex], title, category, format, desc, url };
+                showToast('Đã cập nhật tài nguyên thành công!');
+            } else {
+                resources.unshift({ id, title, category, format, desc, url, downloads: 0, rating: 5 });
+                showToast('Đã thêm tài nguyên mới thành công!');
+            }
+            saveToStorage();
+            closeAddModal();
+            filterCategory(currentFilter);
+        }
+
+        function editResource(id) {
+            const res = resources.find(r => r.id === id);
+            if(!res) return;
+            document.getElementById('resId').value = res.id;
+            document.getElementById('resTitle').value = res.title;
+            document.getElementById('resCategory').value = res.category;
+            document.getElementById('resFormat').value = res.format;
+            document.getElementById('resDesc').value = res.desc;
+            document.getElementById('resUrl').value = res.url;
+            document.getElementById('formModalTitle').innerText = 'Chỉnh sửa tài nguyên';
+            document.getElementById('addModal').classList.remove('hidden');
+        }
+
+        function deleteResource(id) {
+            if(confirm('Bạn có chắc chắn muốn xóa tài nguyên này khỏi danh sách?')) {
+                resources = resources.filter(r => r.id !== id);
+                saveToStorage();
+                showToast('Đã xóa tài nguyên!');
+                filterCategory(currentFilter);
+            }
+        }
+
+        function openPreview(id) {
+            const res = resources.find(r => r.id === id);
+            if(!res) return;
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="mb-4">
+                    <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-lg">${res.category.toUpperCase()}</span>
+                    <h3 class="text-2xl font-bold text-slate-900 mt-2">${res.title}</h3>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border mb-4 text-sm text-slate-600 leading-relaxed">
+                    <p class="font-semibold text-slate-800 mb-1">Mô tả chi tiết:</p>
+                    ${res.desc}
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500 mb-6">
+                    <span>Định dạng: <strong>${res.format}</strong></span>
+                    <span>Lượt tải: <strong>${res.downloads}</strong></span>
+                    <span>Đánh giá: <strong>${res.rating} ⭐</strong></span>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closePreviewModal()" class="px-4 py-2 border rounded-lg text-sm text-slate-600">Đóng</button>
+                    <a href="${res.url}" target="_blank" onclick="incrementDownload('${res.id}')" class="px-5 py-2 bg-brand-navy text-white font-semibold rounded-lg text-sm flex items-center">
+                        <i class="fa-solid fa-download mr-2"></i> Tải tài liệu ngay
+                    </a>
+                </div>
+            `;
+            document.getElementById('previewModal').classList.remove('hidden');
+        }
+
+        function closePreviewModal() { 
+            document.getElementById('previewModal').classList.add('hidden'); 
+        }
+
+        function incrementDownload(id) {
+            const res = resources.find(r => r.id === id);
+            if(res) {
+                res.downloads += 1;
+                saveToStorage();
+            }
+        }
+
+        function sortResources(type) {
+            const newBtn = document.getElementById('sortNewBtn');
+            const popBtn = document.getElementById('sortPopBtn');
+            if(type === 'newest') {
+                resources.sort((a,b) => b.id - a.id);
+                newBtn.className = 'px-3 py-1.5 rounded-lg bg-white shadow text-slate-900 font-bold';
+                popBtn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+            } else {
+                resources.sort((a,b) => b.downloads - a.downloads);
+                popBtn.className = 'px-3 py-1.5 rounded-lg bg-white shadow text-slate-900 font-bold';
+                newBtn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+            }
+            filterCategory(currentFilter);
+        }
+
+        function spinWheel() {
+            const names = document.getElementById('studentList').value.split('
+').filter(n => n.trim() !== '');
+            if(names.length === 0) return alert('Vui lòng nhập danh sách học sinh!');
+            const randomName = names[Math.floor(Math.random() * names.length)];
+            const wheel = document.getElementById('wheelCircle');
+            wheel.style.transform = 'rotate(1440deg)';
+            setTimeout(() => {
+                wheel.style.transform = 'rotate(0deg)';
+                document.getElementById('selectedStudent').innerText = '🎉 ' + randomName;
+            }, 1000);
+        }
+
+        function exportHTML() {
+            let currentHTML = document.documentElement.outerHTML;
+            const updatedResourcesCode = 'const defaultResources = ' + JSON.stringify(resources, null, 12) + ';';
+            currentHTML = currentHTML.replace(/const defaultResources = \[\s*[\s\S]*?
+\s*\];/, updatedResourcesCode);
+
+            const blob = new Blob([currentHTML], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'index.html';
+            a.click();
+            showToast('Đã xuất file index.html mới chứa đầy đủ tài liệu!');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadResources();
+            renderResources(resources);
+        });
+    </script>
+</body>
+</html>
